@@ -572,7 +572,7 @@ class NotesAPITester:
         # Test toggle public on non-existent note
         print("\n--- Testing Toggle Public on Non-existent Note ---")
         try:
-            response = self.session.post(f"{API_URL}/notes/{fake_id}/public", json=True)
+            response = self.session.post(f"{API_URL}/notes/{fake_id}/public?make_public=true")
             if response.status_code == 404:
                 print("✅ Toggle public on non-existent note correctly returned 404")
             else:
