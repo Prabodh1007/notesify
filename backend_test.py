@@ -417,7 +417,7 @@ class NotesAPITester:
         # Test making note public
         print("\n--- Testing Make Note Public ---")
         try:
-            response = self.session.post(f"{API_URL}/notes/{note_id}/public", json=True)
+            response = self.session.post(f"{API_URL}/notes/{note_id}/public?make_public=true")
             print(f"Status Code: {response.status_code}")
             print(f"Response: {response.json()}")
             
@@ -439,7 +439,7 @@ class NotesAPITester:
         # Test making note private
         print("\n--- Testing Make Note Private ---")
         try:
-            response = self.session.post(f"{API_URL}/notes/{note_id}/public", json=False)
+            response = self.session.post(f"{API_URL}/notes/{note_id}/public?make_public=false")
             print(f"Status Code: {response.status_code}")
             print(f"Response: {response.json()}")
             
