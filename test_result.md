@@ -189,15 +189,18 @@ frontend:
 
   - task: "Voice recording in browser"
     implemented: true
-    working: "unknown"
+    working: false
     file: "/app/frontend/src/App.js"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
     needs_retesting: true
     status_history:
       - working: "unknown"
         agent: "main"
         comment: "Implemented browser-based voice recording using MediaRecorder API. Shows recording timer and status indicators."
+      - working: false
+        agent: "user"
+        comment: "User reported that voice recording is not working during manual testing. Need to debug MediaRecorder API implementation."
 
   - task: "Note detail modal with media playback"
     implemented: true
