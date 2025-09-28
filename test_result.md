@@ -264,3 +264,7 @@ agent_communication:
     message: "Implemented complete notes-taking application with gradient design. Created backend API for notes with image/audio support, and React frontend with voice recording, image upload (drag&drop + file), and beautiful gradient UI. Ready for backend testing."
   - agent: "testing"
     message: "Backend testing completed successfully! All Notes API endpoints are working perfectly. Tested: health check (GET /api/), CRUD operations (POST, GET, PUT, DELETE /api/notes), image handling (base64 storage), audio handling (base64 storage), chronological ordering (latest first), and edge cases (404 errors, empty content). MongoDB integration, UUID generation, datetime serialization all functioning correctly. Backend is fully operational and ready for frontend integration testing."
+  - agent: "user"
+    message: "User feedback from manual testing: 1) Voice recording not working - needs debugging, 2) UI should be more formal/professional while keeping gradients in fewer places, 3) NEW FEATURE: Add access management/sharing system - who can view/edit notes."
+  - agent: "main"
+    message: "Addressing user feedback: Will fix voice recording issue, redesign UI to be more professional with selective gradient usage, and implement access management/sharing functionality with permission levels."
