@@ -282,6 +282,304 @@ class NotesAPITester:
             print(f"❌ Delete note failed with error: {e}")
             return False
     
+    def test_share_note(self, note_id):
+        """Test sharing a note with different access levels"""
+        print(f"\n=== Testing Note Sharing ({note_id}) ===")
+        
+        # Test sharing with view access
+        print("\n--- Testing Share with View Access ---")
+        try:
+            share_data = {
+                "user_email": "alice@example.com",
+                "access_level": "view"
+            }
+            response = self.session.post(f"{API_URL}/notes/{note_id}/share", json=share_data)
+            print(f"Status Code: {response.status_code}")
+            print(f"Response: {response.json()}")
+            
+            if response.status_code == 200:
+                data = response.json()
+                if "alice@example.com" in data.get("message", ""):
+                    print("✅ Share with view access passed")
+                    view_share_success = True
+                else:
+                    print("❌ Share with view access failed - unexpected message")
+                    view_share_success = False
+            else:
+                print("❌ Share with view access failed - wrong status code")
+                view_share_success = False
+        except Exception as e:
+            print(f"❌ Share with view access failed with error: {e}")
+            view_share_success = False
+        
+        # Test sharing with edit access
+        print("\n--- Testing Share with Edit Access ---")
+        try:
+            share_data = {
+                "user_email": "bob@example.com",
+                "access_level": "edit"
+            }
+            response = self.session.post(f"{API_URL}/notes/{note_id}/share", json=share_data)
+            print(f"Status Code: {response.status_code}")
+            print(f"Response: {response.json()}")
+            
+            if response.status_code == 200:
+                data = response.json()
+                if "bob@example.com" in data.get("message", ""):
+                    print("✅ Share with edit access passed")
+                    edit_share_success = True
+                else:
+                    print("❌ Share with edit access failed - unexpected message")
+                    edit_share_success = False
+            else:
+                print("❌ Share with edit access failed - wrong status code")
+                edit_share_success = False
+        except Exception as e:
+            print(f"❌ Share with edit access failed with error: {e}")
+            edit_share_success = False
+        
+        # Test sharing with admin access
+        print("\n--- Testing Share with Admin Access ---")
+        try:
+            share_data = {
+                "user_email": "charlie@example.com",
+                "access_level": "admin"
+            }
+            response = self.session.post(f"{API_URL}/notes/{note_id}/share", json=share_data)
+            print(f"Status Code: {response.status_code}")
+            print(f"Response: {response.json()}")
+            
+            if response.status_code == 200:
+                data = response.json()
+                if "charlie@example.com" in data.get("message", ""):
+                    print("✅ Share with admin access passed")
+                    admin_share_success = True
+                else:
+                    print("❌ Share with admin access failed - unexpected message")
+                    admin_share_success = False
+            else:
+                print("❌ Share with admin access failed - wrong status code")
+                admin_share_success = False
+        except Exception as e:
+            print(f"❌ Share with admin access failed with error: {e}")
+            admin_share_success = False
+        
+        # Test updating existing user's access level
+        print("\n--- Testing Update Existing User Access ---")
+        try:
+            share_data = {
+                "user_email": "alice@example.com",
+                "access_level": "edit"
+            }
+            response = self.session.post(f"{API_URL}/notes/{note_id}/share", json=share_data)
+            print(f"Status Code: {response.status_code}")
+            print(f"Response: {response.json()}")
+            
+            if response.status_code == 200:
+                print("✅ Update existing user access passed")
+                update_access_success = True
+            else:
+                print("❌ Update existing user access failed - wrong status code")
+                update_access_success = False
+        except Exception as e:
+            print(f"❌ Update existing user access failed with error: {e}")
+            update_access_success = False
+        
+        return view_share_success and edit_share_success and admin_share_success and update_access_success
+    
+    def test_remove_share(self, note_id):
+        """Test removing access from a note"""
+        print(f"\n=== Testing Remove Share Access ({note_id}) ===")
+        try:
+            response = self.session.delete(f"{API_URL}/notes/{note_id}/share/bob@example.com")
+            print(f"Status Code: {response.status_code}")
+            print(f"Response: {response.json()}")
+            
+            if response.status_code == 200:
+                data = response.json()
+                if "bob@example.com" in data.get("message", ""):
+                    print("✅ Remove share access passed")
+                    return True
+                else:
+                    print("❌ Remove share access failed - unexpected message")
+                    return False
+            else:
+                print("❌ Remove share access failed - wrong status code")
+                return False
+        except Exception as e:
+            print(f"❌ Remove share access failed with error: {e}")
+            return False
+    
+    def test_toggle_public(self, note_id):
+        """Test toggling public status of a note"""
+        print(f"\n=== Testing Toggle Public Status ({note_id}) ===")
+        
+        # Test making note public
+        print("\n--- Testing Make Note Public ---")
+        try:
+            response = self.session.post(f"{API_URL}/notes/{note_id}/public", json=True)
+            print(f"Status Code: {response.status_code}")
+            print(f"Response: {response.json()}")
+            
+            if response.status_code == 200:
+                data = response.json()
+                if "public" in data.get("message", "").lower():
+                    print("✅ Make note public passed")
+                    make_public_success = True
+                else:
+                    print("❌ Make note public failed - unexpected message")
+                    make_public_success = False
+            else:
+                print("❌ Make note public failed - wrong status code")
+                make_public_success = False
+        except Exception as e:
+            print(f"❌ Make note public failed with error: {e}")
+            make_public_success = False
+        
+        # Test making note private
+        print("\n--- Testing Make Note Private ---")
+        try:
+            response = self.session.post(f"{API_URL}/notes/{note_id}/public", json=False)
+            print(f"Status Code: {response.status_code}")
+            print(f"Response: {response.json()}")
+            
+            if response.status_code == 200:
+                data = response.json()
+                if "private" in data.get("message", "").lower():
+                    print("✅ Make note private passed")
+                    make_private_success = True
+                else:
+                    print("❌ Make note private failed - unexpected message")
+                    make_private_success = False
+            else:
+                print("❌ Make note private failed - wrong status code")
+                make_private_success = False
+        except Exception as e:
+            print(f"❌ Make note private failed with error: {e}")
+            make_private_success = False
+        
+        return make_public_success and make_private_success
+    
+    def test_verify_permissions_storage(self, note_id):
+        """Test that permissions are properly stored and retrieved"""
+        print(f"\n=== Testing Permissions Storage Verification ({note_id}) ===")
+        try:
+            response = self.session.get(f"{API_URL}/notes/{note_id}")
+            print(f"Status Code: {response.status_code}")
+            
+            if response.status_code == 200:
+                data = response.json()
+                permissions = data.get("permissions", [])
+                print(f"Found {len(permissions)} permissions")
+                
+                # Check if permissions have correct structure
+                valid_permissions = True
+                for perm in permissions:
+                    if not isinstance(perm, dict) or "user_email" not in perm or "access_level" not in perm:
+                        valid_permissions = False
+                        break
+                
+                # Check for expected users (alice and charlie should still be there after bob was removed)
+                expected_users = ["alice@example.com", "charlie@example.com"]
+                found_users = [perm.get("user_email") for perm in permissions]
+                
+                if valid_permissions and all(user in found_users for user in expected_users):
+                    print("✅ Permissions storage verification passed")
+                    print(f"Permissions: {permissions}")
+                    return True
+                else:
+                    print("❌ Permissions storage verification failed - invalid structure or missing users")
+                    print(f"Expected users: {expected_users}")
+                    print(f"Found users: {found_users}")
+                    return False
+            else:
+                print("❌ Permissions storage verification failed - couldn't retrieve note")
+                return False
+        except Exception as e:
+            print(f"❌ Permissions storage verification failed with error: {e}")
+            return False
+    
+    def test_create_note_with_permissions(self):
+        """Test creating a note with initial permissions"""
+        print("\n=== Testing Note Creation with Initial Permissions ===")
+        try:
+            note_data = {
+                "title": "Note with Initial Permissions",
+                "content": "This note has initial permissions set",
+                "images": [],
+                "audio": None,
+                "is_public": True,
+                "permissions": [
+                    {"user_email": "david@example.com", "access_level": "view"},
+                    {"user_email": "eve@example.com", "access_level": "edit"}
+                ]
+            }
+            
+            response = self.session.post(f"{API_URL}/notes", json=note_data)
+            print(f"Status Code: {response.status_code}")
+            print(f"Response: {response.json()}")
+            
+            if response.status_code == 200:
+                data = response.json()
+                permissions = data.get("permissions", [])
+                is_public = data.get("is_public", False)
+                
+                if len(permissions) == 2 and is_public:
+                    self.created_notes.append(data["id"])
+                    print("✅ Note creation with initial permissions passed")
+                    return True, data
+                else:
+                    print("❌ Note creation with initial permissions failed - permissions not set properly")
+                    return False, None
+            else:
+                print("❌ Note creation with initial permissions failed - wrong status code")
+                return False, None
+        except Exception as e:
+            print(f"❌ Note creation with initial permissions failed with error: {e}")
+            return False, None
+    
+    def test_sharing_edge_cases(self):
+        """Test edge cases for sharing functionality"""
+        print("\n=== Testing Sharing Edge Cases ===")
+        
+        # Test sharing non-existent note
+        print("\n--- Testing Share Non-existent Note ---")
+        fake_id = str(uuid.uuid4())
+        try:
+            share_data = {
+                "user_email": "test@example.com",
+                "access_level": "view"
+            }
+            response = self.session.post(f"{API_URL}/notes/{fake_id}/share", json=share_data)
+            if response.status_code == 404:
+                print("✅ Share non-existent note correctly returned 404")
+            else:
+                print(f"❌ Share non-existent note failed - got {response.status_code} instead of 404")
+        except Exception as e:
+            print(f"❌ Share non-existent note failed with error: {e}")
+        
+        # Test removing share from non-existent note
+        print("\n--- Testing Remove Share from Non-existent Note ---")
+        try:
+            response = self.session.delete(f"{API_URL}/notes/{fake_id}/share/test@example.com")
+            if response.status_code == 404:
+                print("✅ Remove share from non-existent note correctly returned 404")
+            else:
+                print(f"❌ Remove share from non-existent note failed - got {response.status_code} instead of 404")
+        except Exception as e:
+            print(f"❌ Remove share from non-existent note failed with error: {e}")
+        
+        # Test toggle public on non-existent note
+        print("\n--- Testing Toggle Public on Non-existent Note ---")
+        try:
+            response = self.session.post(f"{API_URL}/notes/{fake_id}/public", json=True)
+            if response.status_code == 404:
+                print("✅ Toggle public on non-existent note correctly returned 404")
+            else:
+                print(f"❌ Toggle public on non-existent note failed - got {response.status_code} instead of 404")
+        except Exception as e:
+            print(f"❌ Toggle public on non-existent note failed with error: {e}")
+    
     def test_edge_cases(self):
         """Test edge cases"""
         print("\n=== Testing Edge Cases ===")
