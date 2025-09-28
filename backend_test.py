@@ -650,8 +650,8 @@ class NotesAPITester:
     
     def run_all_tests(self):
         """Run all tests"""
-        print("🚀 Starting Notes API Backend Tests")
-        print("=" * 50)
+        print("🚀 Starting Notes API Backend Tests (Including Sharing & Access Management)")
+        print("=" * 70)
         
         results = {
             "health_check": False,
@@ -663,6 +663,11 @@ class NotesAPITester:
             "get_specific_note": False,
             "update_note": False,
             "delete_note": False,
+            "create_with_permissions": False,
+            "share_note": False,
+            "remove_share": False,
+            "toggle_public": False,
+            "verify_permissions": False,
             "edge_cases": True  # Assume passed unless specific failures
         }
         
@@ -682,6 +687,10 @@ class NotesAPITester:
         success, both_media_note = self.test_create_note_with_both_media()
         results["create_with_both_media"] = success
         
+        # Test creating note with initial permissions
+        success, permissions_note = self.test_create_note_with_permissions()
+        results["create_with_permissions"] = success
+        
         # Test getting notes
         success, all_notes = self.test_get_all_notes()
         results["get_all_notes"] = success
@@ -696,34 +705,60 @@ class NotesAPITester:
             success, _ = self.test_update_note(basic_note["id"])
             results["update_note"] = success
         
+        # Test sharing functionality (use basic_note for sharing tests)
+        if basic_note:
+            success = self.test_share_note(basic_note["id"])
+            results["share_note"] = success
+            
+            success = self.test_remove_share(basic_note["id"])
+            results["remove_share"] = success
+            
+            success = self.test_toggle_public(basic_note["id"])
+            results["toggle_public"] = success
+            
+            success = self.test_verify_permissions_storage(basic_note["id"])
+            results["verify_permissions"] = success
+        
         # Test deleting note (use one of the created notes)
         if len(self.created_notes) > 0:
             test_note_id = self.created_notes.pop()  # Remove from cleanup list
             success = self.test_delete_note(test_note_id)
             results["delete_note"] = success
         
-        # Test edge cases
+        # Test edge cases (including sharing edge cases)
         self.test_edge_cases()
+        self.test_sharing_edge_cases()
         
         # Cleanup remaining notes
         self.cleanup()
         
         # Print summary
-        print("\n" + "=" * 50)
+        print("\n" + "=" * 70)
         print("📊 TEST RESULTS SUMMARY")
-        print("=" * 50)
+        print("=" * 70)
         
         passed = sum(1 for result in results.values() if result)
         total = len(results)
         
-        for test_name, result in results.items():
-            status = "✅ PASS" if result else "❌ FAIL"
-            print(f"{test_name.replace('_', ' ').title()}: {status}")
+        print("CORE API TESTS:")
+        core_tests = ["health_check", "basic_create", "create_with_images", "create_with_audio", 
+                     "create_with_both_media", "get_all_notes", "get_specific_note", "update_note", "delete_note"]
+        for test_name in core_tests:
+            if test_name in results:
+                status = "✅ PASS" if results[test_name] else "❌ FAIL"
+                print(f"  {test_name.replace('_', ' ').title()}: {status}")
+        
+        print("\nSHARING & ACCESS MANAGEMENT TESTS:")
+        sharing_tests = ["create_with_permissions", "share_note", "remove_share", "toggle_public", "verify_permissions"]
+        for test_name in sharing_tests:
+            if test_name in results:
+                status = "✅ PASS" if results[test_name] else "❌ FAIL"
+                print(f"  {test_name.replace('_', ' ').title()}: {status}")
         
         print(f"\nOverall: {passed}/{total} tests passed")
         
         if passed == total:
-            print("🎉 All tests passed! Notes API is working correctly.")
+            print("🎉 All tests passed! Notes API with Sharing & Access Management is working correctly.")
             return True
         else:
             print("⚠️  Some tests failed. Please check the issues above.")
